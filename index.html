@@ -1,161 +1,424 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>TXON Calculator &amp; Unit Converter</title>
-<meta name="claude:search" content="A web calculator with a keypad for arithmetic (add, subtract, multiply, divide, power, modulus) and a unit converter for temperature, distance and weight. Type a value, pick units, and see the result instantly. Clean card layout with light and dark themes. Similar to a phone calculator app combined with a unit conversion tool.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TXON Smart Calculator</title>
+
 <style>
-:root{--bg:#f4f5f9;--card:#fff;--text:#1b1d29;--muted:#6b7085;--accent:#4f46e5;--accent-t:#fff;--key:#eceefa;--op:#dfe0fb;--err:#d93a3a;--bd:#e0e2ee;color-scheme:light;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12131a;--card:#1c1e2a;--text:#eceef8;--muted:#9a9fb8;--accent:#8b85ff;--accent-t:#12131a;--key:#272a3a;--op:#33365a;--err:#ff7b7b;--bd:#2d3042;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#12131a;--card:#1c1e2a;--text:#eceef8;--muted:#9a9fb8;--accent:#8b85ff;--accent-t:#12131a;--key:#272a3a;--op:#33365a;--err:#ff7b7b;--bd:#2d3042;color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:24px 16px}
-main{width:100%;max-width:400px}
-h1{font-size:1.2rem;margin:0 0 4px;text-align:center}
-p.sub{margin:0 0 16px;text-align:center;color:var(--muted);font-size:.85rem}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
-.tabs button{padding:9px 2px;border:0;border-radius:10px;background:var(--key);color:var(--text);font-size:.78rem;cursor:pointer}
-.tabs button.on{background:var(--accent);color:var(--accent-t);font-weight:600}
-.disp{background:var(--key);border-radius:12px;padding:12px 14px;text-align:right;margin-bottom:12px;min-height:76px;overflow-x:auto}
-.disp small{display:block;color:var(--muted);min-height:1.2em;font-size:.85rem}
-.disp output{display:block;font-size:2rem;font-weight:600;white-space:nowrap}
-.disp output.err{color:var(--err);font-size:1.2rem}
-.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.keys button{padding:15px 0;border:0;border-radius:12px;background:var(--key);color:var(--text);font-size:1.1rem;cursor:pointer}
-.keys button.op{background:var(--op);color:var(--accent)}
-.keys button.eq{background:var(--accent);color:var(--accent-t)}
-.keys button:active{transform:scale(.96)}
-label{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 4px}
-input,select{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--key);color:var(--text);font-size:1rem}
-.row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
-.swap{padding:11px 12px;border:0;border-radius:10px;background:var(--op);color:var(--accent);cursor:pointer;font-size:1rem}
-.res{margin-top:16px;padding:14px;border-radius:12px;background:var(--key);text-align:center;font-size:1.2rem;font-weight:600;min-height:52px}
-.res.err{color:var(--err);font-size:.95rem}
-.hide{display:none}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    min-height: 100vh;
+}
+
+header {
+    padding: 25px 8%;
+    background: #111c32;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 {
+    color: #38bdf8;
+}
+
+header span {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 45px auto;
+    padding: 20px;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.hero h1 {
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+.hero p {
+    color: #94a3b8;
+}
+
+.tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.tabs button {
+    padding: 15px 8px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: white;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.tabs button.active,
+.tabs button:hover {
+    background: #0284c7;
+}
+
+.card {
+    background: #1e293b;
+    padding: 30px;
+    border-radius: 16px;
+    border: 1px solid #334155;
+}
+
+.card h2 {
+    margin-bottom: 22px;
+}
+
+label {
+    display: block;
+    margin: 15px 0 8px;
+    color: #cbd5e1;
+}
+
+input, select {
+    width: 100%;
+    padding: 14px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: white;
+    font-size: 16px;
+}
+
+button.calculate {
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px;
+    background: #0284c7;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button.calculate:hover {
+    background: #0369a1;
+}
+
+.result {
+    margin-top: 20px;
+    padding: 18px;
+    background: #0f172a;
+    border-radius: 10px;
+    color: #38bdf8;
+    font-size: 19px;
+    overflow-wrap: anywhere;
+}
+
+.hidden {
+    display: none;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #94a3b8;
+}
+
+@media(max-width:600px) {
+    .tabs {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hero h1 {
+        font-size: 27px;
+    }
+}
 </style>
 </head>
+
 <body>
-<main>
-<h1>TXON Calculator &amp; Unit Converter</h1>
-<p class="sub">Arithmetic and unit conversions in your browser</p>
-<div class="card">
-  <div class="tabs" id="tabs"></div>
 
-  <section id="calc">
-    <div class="disp"><small id="hist"></small><output id="out">0</output></div>
-    <div class="keys" id="keys"></div>
-  </section>
+<header>
+    <h2>TXON Calculator</h2>
+    <span>Python Internship | Task 01</span>
+</header>
 
-  <section id="conv" class="hide">
-    <label for="val">Value</label>
-    <input id="val" type="text" inputmode="decimal" placeholder="Enter a number" autocomplete="off">
-    <div class="row">
-      <div><label for="from">From</label><select id="from"></select></div>
-      <button class="swap" id="swap" title="Swap units" aria-label="Swap units">⇄</button>
-      <div><label for="to">To</label><select id="to"></select></div>
+<div class="container">
+
+    <div class="hero">
+        <h1>Smart Calculator</h1>
+        <p>Calculate anything. Convert everything.</p>
     </div>
-    <div class="res" id="res">Enter a value</div>
-  </section>
+
+    <div class="tabs">
+        <button class="active" onclick="showTab('arithmetic',this)">Calculator</button>
+        <button onclick="showTab('temperature',this)">Temperature</button>
+        <button onclick="showTab('distance',this)">Distance</button>
+        <button onclick="showTab('weight',this)">Weight</button>
+    </div>
+
+    <!-- ARITHMETIC -->
+    <div class="card" id="arithmetic">
+        <h2>Arithmetic Calculator</h2>
+
+        <label>First Number</label>
+        <input type="number" id="num1" placeholder="Enter first number">
+
+        <label>Second Number</label>
+        <input type="number" id="num2" placeholder="Enter second number">
+
+        <label>Select Operation</label>
+        <select id="operation">
+            <option value="add">Addition (+)</option>
+            <option value="subtract">Subtraction (-)</option>
+            <option value="multiply">Multiplication (×)</option>
+            <option value="divide">Division (÷)</option>
+        </select>
+
+        <button class="calculate" onclick="calculate()">Calculate</button>
+        <div class="result" id="calcResult">Your result will appear here.</div>
+    </div>
+
+    <!-- TEMPERATURE -->
+    <div class="card hidden" id="temperature">
+        <h2>Temperature Converter</h2>
+
+        <label>Enter Temperature</label>
+        <input type="number" id="tempValue" placeholder="Enter temperature">
+
+        <label>Convert From</label>
+        <select id="tempFrom">
+            <option value="C">Celsius</option>
+            <option value="F">Fahrenheit</option>
+            <option value="K">Kelvin</option>
+        </select>
+
+        <label>Convert To</label>
+        <select id="tempTo">
+            <option value="F">Fahrenheit</option>
+            <option value="C">Celsius</option>
+            <option value="K">Kelvin</option>
+        </select>
+
+        <button class="calculate" onclick="convertTemp()">Convert Temperature</button>
+        <div class="result" id="tempResult">Your result will appear here.</div>
+    </div>
+
+    <!-- DISTANCE -->
+    <div class="card hidden" id="distance">
+        <h2>Distance Converter</h2>
+
+        <label>Enter Distance</label>
+        <input type="number" id="distValue" placeholder="Enter distance">
+
+        <label>Convert From</label>
+        <select id="distFrom">
+            <option value="km">Kilometers</option>
+            <option value="m">Meters</option>
+            <option value="cm">Centimeters</option>
+            <option value="mi">Miles</option>
+        </select>
+
+        <label>Convert To</label>
+        <select id="distTo">
+            <option value="m">Meters</option>
+            <option value="km">Kilometers</option>
+            <option value="cm">Centimeters</option>
+            <option value="mi">Miles</option>
+        </select>
+
+        <button class="calculate" onclick="convertDistance()">Convert Distance</button>
+        <div class="result" id="distResult">Your result will appear here.</div>
+    </div>
+
+    <!-- WEIGHT -->
+    <div class="card hidden" id="weight">
+        <h2>Weight Converter</h2>
+
+        <label>Enter Weight</label>
+        <input type="number" id="weightValue" placeholder="Enter weight">
+
+        <label>Convert From</label>
+        <select id="weightFrom">
+            <option value="kg">Kilograms</option>
+            <option value="g">Grams</option>
+            <option value="lb">Pounds</option>
+        </select>
+
+        <label>Convert To</label>
+        <select id="weightTo">
+            <option value="g">Grams</option>
+            <option value="kg">Kilograms</option>
+            <option value="lb">Pounds</option>
+        </select>
+
+        <button class="calculate" onclick="convertWeight()">Convert Weight</button>
+        <div class="result" id="weightResult">Your result will appear here.</div>
+    </div>
+
 </div>
-</main>
+
+<footer>
+    Developed for TXON Python Development Internship | Task 01
+</footer>
+
 <script>
-// ---------- Arithmetic ----------
-const OPS = {
-  '+': (a,b)=>a+b, '−': (a,b)=>a-b, '×': (a,b)=>a*b,
-  '÷': (a,b)=>{ if(b===0) throw new Error('Cannot divide by zero'); return a/b; },
-  '^': (a,b)=>Math.pow(a,b),
-  '%': (a,b)=>{ if(b===0) throw new Error('Cannot take modulus with zero'); return a%b; }
-};
-const fmt = n => { if(!isFinite(n)) throw new Error('Result is too large'); return String(parseFloat(n.toPrecision(12))); };
 
-let cur='0', prev=null, op=null, fresh=false;
-const out=document.getElementById('out'), hist=document.getElementById('hist');
-function show(){ out.className=''; out.textContent=cur; hist.textContent = op ? fmt(prev)+' '+op : ''; }
-function fail(m){ out.className='err'; out.textContent=m; hist.textContent=''; cur='0'; prev=null; op=null; fresh=true; }
-function compute(){
-  const r = OPS[op](prev, parseFloat(cur));
-  return fmt(r);
+function showTab(id, button) {
+    document.querySelectorAll(".card").forEach(card =>
+        card.classList.add("hidden")
+    );
+
+    document.getElementById(id).classList.remove("hidden");
+
+    document.querySelectorAll(".tabs button").forEach(btn =>
+        btn.classList.remove("active")
+    );
+
+    button.classList.add("active");
 }
-function press(k){
-  try{
-    if(/^\d$/.test(k)){ cur = (cur==='0'||fresh) ? k : cur+k; fresh=false; }
-    else if(k==='.'){ if(fresh){cur='0';fresh=false;} if(!cur.includes('.')) cur+='.'; }
-    else if(k==='C'){ cur='0'; prev=null; op=null; fresh=false; }
-    else if(k==='⌫'){ cur = cur.length>1 ? cur.slice(0,-1) : '0'; if(cur==='-') cur='0'; }
-    else if(k==='±'){ if(cur!=='0') cur = cur[0]==='-' ? cur.slice(1) : '-'+cur; }
-    else if(k==='='){ if(op){ cur=compute(); prev=null; op=null; fresh=true; } }
-    else { // operator
-      if(op && !fresh){ cur=compute(); }
-      prev=parseFloat(cur); op=k; fresh=true;
+
+function getNumber(id) {
+    const value = document.getElementById(id).value;
+
+    if (value.trim() === "") {
+        throw new Error("Please enter a number.");
     }
-    show();
-  }catch(e){ fail(e.message); }
-}
-const layout=['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0','.','=','^'];
-const keysEl=document.getElementById('keys');
-layout.forEach(k=>{
-  const b=document.createElement('button'); b.textContent=k;
-  if('%÷×−+^'.includes(k)) b.className='op';
-  if(k==='=') b.className='eq';
-  if(k==='^') b.style.gridColumn='span 4';
-  b.onclick=()=>press(k); keysEl.appendChild(b);
-});
-document.addEventListener('keydown',e=>{
-  if(document.getElementById('calc').classList.contains('hide')) return;
-  const map={'*':'×','/':'÷','-':'−','Enter':'=','Backspace':'⌫','Escape':'C'};
-  const k = map[e.key] || e.key;
-  if(/^\d$/.test(k)||['+','−','×','÷','%','^','.','=','⌫','C'].includes(k)){ e.preventDefault(); press(k); }
-});
 
-// ---------- Unit conversion ----------
-const LINEAR = {
-  distance:{mm:.001,cm:.01,m:1,km:1000,in:.0254,ft:.3048,yd:.9144,mi:1609.344},
-  weight:{mg:1e-6,g:.001,kg:1,t:1000,oz:.028349523125,lb:.45359237}
-};
-const TEMP = ['C','F','K'];
-function convTemp(v,f,t){
-  const c = f==='C' ? v : f==='F' ? (v-32)*5/9 : v-273.15;
-  if(c < -273.15) throw new Error('Temperature is below absolute zero');
-  return t==='C' ? c : t==='F' ? c*9/5+32 : c+273.15;
-}
-const units = { temperature:TEMP, distance:Object.keys(LINEAR.distance), weight:Object.keys(LINEAR.weight) };
-function convert(kind,v,f,t){
-  if(kind==='temperature') return convTemp(v,f,t);
-  const tb=LINEAR[kind]; return v*tb[f]/tb[t];
+    const number = Number(value);
+
+    if (!Number.isFinite(number)) {
+        throw new Error("Please enter a valid number.");
+    }
+
+    return number;
 }
 
-const tabsEl=document.getElementById('tabs'), calc=document.getElementById('calc'), conv=document.getElementById('conv');
-const val=document.getElementById('val'), from=document.getElementById('from'), to=document.getElementById('to'), res=document.getElementById('res');
-let mode='calculator';
-function fill(sel,list,v){ sel.innerHTML=list.map(u=>`<option>${u}</option>`).join(''); sel.value=v; }
-function setMode(m){
-  mode=m;
-  [...tabsEl.children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));
-  const isCalc = m==='calculator';
-  calc.classList.toggle('hide',!isCalc); conv.classList.toggle('hide',isCalc);
-  if(!isCalc){ const l=units[m]; fill(from,l,l[0]); fill(to,l,l[1]); val.value=''; update(); }
+function displayResult(id, message) {
+    document.getElementById(id).textContent = message;
 }
-[['calculator','Calculator'],['temperature','Temp'],['distance','Distance'],['weight','Weight']].forEach(([m,t])=>{
-  const b=document.createElement('button'); b.textContent=t; b.dataset.m=m; b.onclick=()=>setMode(m); tabsEl.appendChild(b);
-});
-function update(){
-  const raw=val.value.trim();
-  res.className='res';
-  if(raw===''){ res.textContent='Enter a value'; return; }
-  const v=Number(raw);
-  if(!isFinite(v)){ res.className='res err'; res.textContent='Invalid number. Please try again.'; return; }
-  try{
-    const r=convert(mode,v,from.value,to.value);
-    res.textContent=`${fmt(v)} ${from.value} = ${fmt(r)} ${to.value}`;
-  }catch(e){ res.className='res err'; res.textContent=e.message; }
+
+function calculate() {
+    try {
+        const a = getNumber("num1");
+        const b = getNumber("num2");
+        const op = document.getElementById("operation").value;
+
+        let result;
+
+        if (op === "add") result = a + b;
+        else if (op === "subtract") result = a - b;
+        else if (op === "multiply") result = a * b;
+        else if (op === "divide") {
+            if (b === 0) throw new Error("Division by zero is not allowed.");
+            result = a / b;
+        }
+
+        displayResult("calcResult", "Result: " + result);
+
+    } catch (error) {
+        displayResult("calcResult", "Error: " + error.message);
+    }
 }
-[val,from,to].forEach(el=>el.addEventListener('input',update));
-document.getElementById('swap').onclick=()=>{ const t=from.value; from.value=to.value; to.value=t; update(); };
-setMode('calculator'); show();
+
+function convertTemp() {
+    try {
+        const value = getNumber("tempValue");
+        const from = document.getElementById("tempFrom").value;
+        const to = document.getElementById("tempTo").value;
+
+        const units = {C:"Celsius", F:"Fahrenheit", K:"Kelvin"};
+
+        if (from === "K" && value < 0)
+            throw new Error("Kelvin cannot be negative.");
+
+        if (from === "C" && value < -273.15)
+            throw new Error("Temperature is below absolute zero.");
+
+        if (from === "F" && value < -459.67)
+            throw new Error("Temperature is below absolute zero.");
+
+        let celsius;
+
+        if (from === "C") celsius = value;
+        else if (from === "F") celsius = (value - 32) * 5/9;
+        else celsius = value - 273.15;
+
+        let result;
+
+        if (to === "C") result = celsius;
+        else if (to === "F") result = celsius * 9/5 + 32;
+        else result = celsius + 273.15;
+
+        displayResult("tempResult",
+            result.toFixed(2) + " " + units[to]);
+
+    } catch (error) {
+        displayResult("tempResult", "Error: " + error.message);
+    }
+}
+
+function convertDistance() {
+    try {
+        const value = getNumber("distValue");
+        const from = document.getElementById("distFrom").value;
+        const to = document.getElementById("distTo").value;
+
+        const factors = {
+            km: 1000,
+            m: 1,
+            cm: 0.01,
+            mi: 1609.344
+        };
+
+        const result = value * factors[from] / factors[to];
+
+        displayResult("distResult", result.toFixed(4) + " " + to);
+
+    } catch (error) {
+        displayResult("distResult", "Error: " + error.message);
+    }
+}
+
+function convertWeight() {
+    try {
+        const value = getNumber("weightValue");
+        const from = document.getElementById("weightFrom").value;
+        const to = document.getElementById("weightTo").value;
+
+        const factors = {
+            kg: 1,
+            g: 0.001,
+            lb: 0.45359237
+        };
+
+        const result = value * factors[from] / factors[to];
+
+        displayResult("weightResult", result.toFixed(4) + " " + to);
+
+    } catch (error) {
+        displayResult("weightResult", "Error: " + error.message);
+    }
+}
+
 </script>
+
 </body>
 </html>
