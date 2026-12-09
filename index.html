@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>TXON Calculator &amp; Unit Converter</title>
+<meta name="claude:search" content="A web calculator with a keypad for arithmetic (add, subtract, multiply, divide, power, modulus) and a unit converter for temperature, distance and weight. Type a value, pick units, and see the result instantly. Clean card layout with light and dark themes. Similar to a phone calculator app combined with a unit conversion tool.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f5f9;--card:#fff;--text:#1b1d29;--muted:#6b7085;--accent:#4f46e5;--accent-t:#fff;--key:#eceefa;--op:#dfe0fb;--err:#d93a3a;--bd:#e0e2ee;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12131a;--card:#1c1e2a;--text:#eceef8;--muted:#9a9fb8;--accent:#8b85ff;--accent-t:#12131a;--key:#272a3a;--op:#33365a;--err:#ff7b7b;--bd:#2d3042;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12131a;--card:#1c1e2a;--text:#eceef8;--muted:#9a9fb8;--accent:#8b85ff;--accent-t:#12131a;--key:#272a3a;--op:#33365a;--err:#ff7b7b;--bd:#2d3042;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:24px 16px}
+main{width:100%;max-width:400px}
+h1{font-size:1.2rem;margin:0 0 4px;text-align:center}
+p.sub{margin:0 0 16px;text-align:center;color:var(--muted);font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.06)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.tabs button{padding:9px 2px;border:0;border-radius:10px;background:var(--key);color:var(--text);font-size:.78rem;cursor:pointer}
+.tabs button.on{background:var(--accent);color:var(--accent-t);font-weight:600}
+.disp{background:var(--key);border-radius:12px;padding:12px 14px;text-align:right;margin-bottom:12px;min-height:76px;overflow-x:auto}
+.disp small{display:block;color:var(--muted);min-height:1.2em;font-size:.85rem}
+.disp output{display:block;font-size:2rem;font-weight:600;white-space:nowrap}
+.disp output.err{color:var(--err);font-size:1.2rem}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.keys button{padding:15px 0;border:0;border-radius:12px;background:var(--key);color:var(--text);font-size:1.1rem;cursor:pointer}
+.keys button.op{background:var(--op);color:var(--accent)}
+.keys button.eq{background:var(--accent);color:var(--accent-t)}
+.keys button:active{transform:scale(.96)}
+label{display:block;font-size:.8rem;color:var(--muted);margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--key);color:var(--text);font-size:1rem}
+.row{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
+.swap{padding:11px 12px;border:0;border-radius:10px;background:var(--op);color:var(--accent);cursor:pointer;font-size:1rem}
+.res{margin-top:16px;padding:14px;border-radius:12px;background:var(--key);text-align:center;font-size:1.2rem;font-weight:600;min-height:52px}
+.res.err{color:var(--err);font-size:.95rem}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>TXON Calculator &amp; Unit Converter</h1>
+<p class="sub">Arithmetic and unit conversions in your browser</p>
+<div class="card">
+  <div class="tabs" id="tabs"></div>
+
+  <section id="calc">
+    <div class="disp"><small id="hist"></small><output id="out">0</output></div>
+    <div class="keys" id="keys"></div>
+  </section>
+
+  <section id="conv" class="hide">
+    <label for="val">Value</label>
+    <input id="val" type="text" inputmode="decimal" placeholder="Enter a number" autocomplete="off">
+    <div class="row">
+      <div><label for="from">From</label><select id="from"></select></div>
+      <button class="swap" id="swap" title="Swap units" aria-label="Swap units">⇄</button>
+      <div><label for="to">To</label><select id="to"></select></div>
+    </div>
+    <div class="res" id="res">Enter a value</div>
+  </section>
+</div>
+</main>
+<script>
+// ---------- Arithmetic ----------
+const OPS = {
+  '+': (a,b)=>a+b, '−': (a,b)=>a-b, '×': (a,b)=>a*b,
+  '÷': (a,b)=>{ if(b===0) throw new Error('Cannot divide by zero'); return a/b; },
+  '^': (a,b)=>Math.pow(a,b),
+  '%': (a,b)=>{ if(b===0) throw new Error('Cannot take modulus with zero'); return a%b; }
+};
+const fmt = n => { if(!isFinite(n)) throw new Error('Result is too large'); return String(parseFloat(n.toPrecision(12))); };
+
+let cur='0', prev=null, op=null, fresh=false;
+const out=document.getElementById('out'), hist=document.getElementById('hist');
+function show(){ out.className=''; out.textContent=cur; hist.textContent = op ? fmt(prev)+' '+op : ''; }
+function fail(m){ out.className='err'; out.textContent=m; hist.textContent=''; cur='0'; prev=null; op=null; fresh=true; }
+function compute(){
+  const r = OPS[op](prev, parseFloat(cur));
+  return fmt(r);
+}
+function press(k){
+  try{
+    if(/^\d$/.test(k)){ cur = (cur==='0'||fresh) ? k : cur+k; fresh=false; }
+    else if(k==='.'){ if(fresh){cur='0';fresh=false;} if(!cur.includes('.')) cur+='.'; }
+    else if(k==='C'){ cur='0'; prev=null; op=null; fresh=false; }
+    else if(k==='⌫'){ cur = cur.length>1 ? cur.slice(0,-1) : '0'; if(cur==='-') cur='0'; }
+    else if(k==='±'){ if(cur!=='0') cur = cur[0]==='-' ? cur.slice(1) : '-'+cur; }
+    else if(k==='='){ if(op){ cur=compute(); prev=null; op=null; fresh=true; } }
+    else { // operator
+      if(op && !fresh){ cur=compute(); }
+      prev=parseFloat(cur); op=k; fresh=true;
+    }
+    show();
+  }catch(e){ fail(e.message); }
+}
+const layout=['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0','.','=','^'];
+const keysEl=document.getElementById('keys');
+layout.forEach(k=>{
+  const b=document.createElement('button'); b.textContent=k;
+  if('%÷×−+^'.includes(k)) b.className='op';
+  if(k==='=') b.className='eq';
+  if(k==='^') b.style.gridColumn='span 4';
+  b.onclick=()=>press(k); keysEl.appendChild(b);
+});
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('calc').classList.contains('hide')) return;
+  const map={'*':'×','/':'÷','-':'−','Enter':'=','Backspace':'⌫','Escape':'C'};
+  const k = map[e.key] || e.key;
+  if(/^\d$/.test(k)||['+','−','×','÷','%','^','.','=','⌫','C'].includes(k)){ e.preventDefault(); press(k); }
+});
+
+// ---------- Unit conversion ----------
+const LINEAR = {
+  distance:{mm:.001,cm:.01,m:1,km:1000,in:.0254,ft:.3048,yd:.9144,mi:1609.344},
+  weight:{mg:1e-6,g:.001,kg:1,t:1000,oz:.028349523125,lb:.45359237}
+};
+const TEMP = ['C','F','K'];
+function convTemp(v,f,t){
+  const c = f==='C' ? v : f==='F' ? (v-32)*5/9 : v-273.15;
+  if(c < -273.15) throw new Error('Temperature is below absolute zero');
+  return t==='C' ? c : t==='F' ? c*9/5+32 : c+273.15;
+}
+const units = { temperature:TEMP, distance:Object.keys(LINEAR.distance), weight:Object.keys(LINEAR.weight) };
+function convert(kind,v,f,t){
+  if(kind==='temperature') return convTemp(v,f,t);
+  const tb=LINEAR[kind]; return v*tb[f]/tb[t];
+}
+
+const tabsEl=document.getElementById('tabs'), calc=document.getElementById('calc'), conv=document.getElementById('conv');
+const val=document.getElementById('val'), from=document.getElementById('from'), to=document.getElementById('to'), res=document.getElementById('res');
+let mode='calculator';
+function fill(sel,list,v){ sel.innerHTML=list.map(u=>`<option>${u}</option>`).join(''); sel.value=v; }
+function setMode(m){
+  mode=m;
+  [...tabsEl.children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  const isCalc = m==='calculator';
+  calc.classList.toggle('hide',!isCalc); conv.classList.toggle('hide',isCalc);
+  if(!isCalc){ const l=units[m]; fill(from,l,l[0]); fill(to,l,l[1]); val.value=''; update(); }
+}
+[['calculator','Calculator'],['temperature','Temp'],['distance','Distance'],['weight','Weight']].forEach(([m,t])=>{
+  const b=document.createElement('button'); b.textContent=t; b.dataset.m=m; b.onclick=()=>setMode(m); tabsEl.appendChild(b);
+});
+function update(){
+  const raw=val.value.trim();
+  res.className='res';
+  if(raw===''){ res.textContent='Enter a value'; return; }
+  const v=Number(raw);
+  if(!isFinite(v)){ res.className='res err'; res.textContent='Invalid number. Please try again.'; return; }
+  try{
+    const r=convert(mode,v,from.value,to.value);
+    res.textContent=`${fmt(v)} ${from.value} = ${fmt(r)} ${to.value}`;
+  }catch(e){ res.className='res err'; res.textContent=e.message; }
+}
+[val,from,to].forEach(el=>el.addEventListener('input',update));
+document.getElementById('swap').onclick=()=>{ const t=from.value; from.value=to.value; to.value=t; update(); };
+setMode('calculator'); show();
+</script>
+</body>
+</html>
